@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Comic Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <h1>AI Comic Generator</h1>
+
+    <div class="controls">
+        <h2>1. Create Characters</h2>
+        <div class="character-creation">
+            <label for="character-prompt">Character Idea (optional):</label>
+            <input type="text" id="character-prompt" placeholder="e.g., A brave space explorer cat">
+            <button id="generate-character-btn">Generate Character</button>
+        </div>
+        <div id="character-display">
+            <h3>Characters:</h3>
+            <div id="characters-list"></div>
+        </div>
+
+        <h2>2. Start Your Story</h2>
+        <div class="story-creation">
+            <label for="story-prompt">Story Prompt:</label>
+            <textarea id="story-prompt" rows="3" placeholder="e.g., Two characters discover a mysterious glowing artifact in a cave..."></textarea>
+             <p>Select characters to include:</p>
+            <div id="character-selection">
+                <!-- Character checkboxes will be added here -->
+            </div>
+            <button id="start-comic-btn" disabled>Start Comic</button>
+        </div>
+    </div>
+
+    <div class="comic-book">
+        <h2>3. Your Comic</h2>
+        <div id="comic-panels">
+            <!-- Comic panels will be added here -->
+        </div>
+        <button id="next-panel-btn" style="display: none;">Next Panel</button>
+    </div>
+
+    <div id="loading-indicator" style="display: none;">
+        <p>Generating...</p>
+        <div class="spinner"></div>
+    </div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+      }
+    </script>
+    <script src="script.js" type="module"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+

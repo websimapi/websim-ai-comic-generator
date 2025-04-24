@@ -1,0 +1,200 @@
+body {
+    font-family: 'Comic Sans MS', 'Chalkduster', 'Bradley Hand', cursive;
+    background-color: #f0f0f0;
+    color: #333;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h1, h2, h3 {
+    text-align: center;
+    color: #5a5a5a;
+    text-shadow: 1px 1px 1px #ccc;
+}
+
+.controls, .comic-book {
+    background-color: #fff;
+    border: 2px solid #ccc;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    width: 90%;
+    max-width: 800px;
+    box-shadow: 3px 3px 5px rgba(0,0,0,0.1);
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input[type="text"], textarea {
+    width: calc(100% - 22px); /* Adjust for padding and border */
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-family: inherit; /* Inherit body font */
+}
+
+textarea {
+    resize: vertical;
+}
+
+button {
+    background-color: #ffcc00; /* Yellow */
+    color: #333;
+    border: 2px solid #f0a500;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: inherit; /* Inherit body font */
+    font-size: 1em;
+    transition: background-color 0.3s ease;
+    margin-top: 10px;
+}
+
+button:hover:not(:disabled) {
+    background-color: #f0a500; /* Darker yellow */
+}
+
+button:disabled {
+    background-color: #e0e0e0;
+    border-color: #c0c0c0;
+    cursor: not-allowed;
+}
+
+#character-display {
+    margin-top: 20px;
+}
+
+#characters-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.character-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #f9f9f9;
+    text-align: center;
+    width: 150px; /* Fixed width for consistency */
+    box-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+}
+
+.character-card img {
+    max-width: 100%;
+    height: 100px; /* Fixed height */
+    object-fit: cover; /* Maintain aspect ratio */
+    border-radius: 5px;
+    margin-bottom: 5px;
+    border: 1px solid #eee;
+}
+
+.character-card p {
+    font-size: 0.9em;
+    margin: 5px 0 0 0;
+    font-weight: bold;
+}
+
+#character-selection {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 10px;
+     margin-bottom: 10px;
+}
+
+#character-selection label {
+    display: inline-flex; /* Align checkbox and label */
+    align-items: center;
+    gap: 5px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+
+.comic-book {
+    border: 5px solid #333; /* Thicker border */
+}
+
+#comic-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsive grid */
+    gap: 15px;
+    margin-bottom: 20px;
+    min-height: 100px; /* Ensure it has some height even when empty */
+    border-bottom: 2px dashed #ccc; /* Separator before next button */
+    padding-bottom: 15px;
+}
+
+.panel {
+    border: 3px solid #666;
+    background-color: #fff;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Center content */
+    box-shadow: 3px 3px 5px rgba(0,0,0,0.1);
+    position: relative; /* For potential speech bubbles later */
+    overflow: hidden; /* Ensure content stays within border */
+}
+
+.panel img {
+    max-width: 100%;
+    height: auto; /* Maintain aspect ratio */
+    display: block;
+    margin-bottom: 10px; /* Space between image and text */
+    border: 1px solid #eee;
+}
+
+.panel .panel-text {
+    background-color: rgba(255, 255, 255, 0.8); /* Slightly transparent background */
+    padding: 8px;
+    border-radius: 5px;
+    font-size: 0.9em;
+    text-align: center;
+    width: 100%; /* Take full width of panel */
+    box-sizing: border-box; /* Include padding in width */
+}
+
+#next-panel-btn {
+    display: block; /* Ensure it takes its own line */
+    margin: 10px auto 0; /* Center the button */
+}
+
+#loading-indicator {
+    position: fixed; /* Stay in place */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* Appear on top */
+    flex-direction: column;
+    color: white;
+}
+
+.spinner {
+    border: 8px solid #f3f3f3; /* Light grey */
+    border-top: 8px solid #ffcc00; /* Yellow */
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin-top: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
