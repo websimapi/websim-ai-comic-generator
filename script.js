@@ -4,7 +4,6 @@ if (!window.websim) {
     // Disable UI elements if websim is not found
     document.getElementById('generate-character-btn').disabled = true;
     document.getElementById('start-comic-btn').disabled = true;
-    document.getElementById('next-panel-btn').disabled = true;
 }
 
 const generateCharacterBtn = document.getElementById('generate-character-btn');
@@ -14,7 +13,6 @@ const characterSelectionDiv = document.getElementById('character-selection');
 const storyPromptTextarea = document.getElementById('story-prompt');
 const startComicBtn = document.getElementById('start-comic-btn');
 const comicPanelsDiv = document.getElementById('comic-panels');
-const nextPanelBtn = document.getElementById('next-panel-btn');
 const loadingIndicator = document.getElementById('loading-indicator');
 
 let characters = []; // Stores { id, name, description, visualDetails, seed, imageUrl }
@@ -23,6 +21,7 @@ let currentStoryPrompt = "";
 let selectedCharacterIds = [];
 let characterIdCounter = 0;
 let storyConversationHistory = []; // For maintaining context with the LLM
+const PANEL_COUNT = 6; // Number of pre-made panels
 
 // --- Loading Indicator ---
 function showLoading(message = "Generating...") {
@@ -65,10 +64,10 @@ async function generateCharacter() {
         });
         characterData.imageUrl = imageResult.url;
 
-         // 3. (Optional but recommended) Analyze image for better consistency later (Simplified for now)
-         // In a more advanced version, you'd call the LLM again with the imageURL
-         // to get more structured visual details. For now, we'll rely on the initial description + seed.
-         // characterData.analyzedVisuals = await analyzeImage(imageResult.url);
+        // 3. (Optional but recommended) Analyze image for better consistency later (Simplified for now)
+        // In a more advanced version, you'd call the LLM again with the imageURL
+        // to get more structured visual details. For now, we'll rely on the initial description + seed.
+        // characterData.analyzedVisuals = await analyzeImage(imageResult.url);
 
         characters.push(characterData);
         displayCharacters();
@@ -94,12 +93,12 @@ function displayCharacters() {
         `;
         charactersListDiv.appendChild(card);
     });
-     startComicBtn.disabled = characters.length === 0 || storyPromptTextarea.value.trim() === '';
+    startComicBtn.disabled = characters.length === 0 || storyPromptTextarea.value.trim() === '' || selectedCharacterIds.length === 0;
 }
 
 function updateCharacterSelection() {
     characterSelectionDiv.innerHTML = ''; // Clear existing options
-     characters.forEach(char => {
+    characters.forEach(char => {
         const label = document.createElement('label');
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
@@ -111,24 +110,21 @@ function updateCharacterSelection() {
         label.appendChild(checkbox);
         label.appendChild(document.createTextNode(` ${char.name}`));
         characterSelectionDiv.appendChild(label);
-     });
+    });
 }
 
 function handleCharacterSelectionChange() {
     selectedCharacterIds = Array.from(characterSelectionDiv.querySelectorAll('input[type="checkbox"]:checked'))
                                .map(cb => parseInt(cb.value));
-    // Enable start button only if prompt and at least one character is selected
     startComicBtn.disabled = characters.length === 0 || storyPromptTextarea.value.trim() === '' || selectedCharacterIds.length === 0;
 }
 
 storyPromptTextarea.addEventListener('input', () => {
-     startComicBtn.disabled = characters.length === 0 || storyPromptTextarea.value.trim() === '' || selectedCharacterIds.length === 0;
+    startComicBtn.disabled = characters.length === 0 || storyPromptTextarea.value.trim() === '' || selectedCharacterIds.length === 0;
 });
-
 
 // --- Comic Generation ---
 startComicBtn.addEventListener('click', startComic);
-nextPanelBtn.addEventListener('click', () => generatePanel()); // Pass no args to continue story
 
 async function startComic() {
     currentStoryPrompt = storyPromptTextarea.value.trim();
@@ -137,15 +133,25 @@ async function startComic() {
         return;
     }
 
-    showLoading("Starting comic...");
+    showLoading("Setting up comic...");
 
     comicHistory = [];
     comicPanelsDiv.innerHTML = ''; // Clear previous comic
-    nextPanelBtn.style.display = 'none'; // Hide button initially
+    
+    // Create pre-made empty panels
+    for (let i = 0; i < PANEL_COUNT; i++) {
+        const emptyPanel = document.createElement('div');
+        emptyPanel.classList.add('panel', 'empty');
+        emptyPanel.dataset.panelIndex = i;
+        emptyPanel.addEventListener('click', function() {
+            generatePanelForIndex(parseInt(this.dataset.panelIndex));
+        });
+        comicPanelsDiv.appendChild(emptyPanel);
+    }
 
     // Prepare initial context for the story LLM
-     const selectedChars = characters.filter(c => selectedCharacterIds.includes(c.id));
-     const characterDescriptions = selectedChars.map(c => `${c.name}: ${c.description}. Key visuals: ${c.visual_details}`).join('\n');
+    const selectedChars = characters.filter(c => selectedCharacterIds.includes(c.id));
+    const characterDescriptions = selectedChars.map(c => `${c.name}: ${c.description}. Key visuals: ${c.visual_details}`).join('\n');
 
     storyConversationHistory = [
         {
@@ -158,28 +164,44 @@ async function startComic() {
         }
     ];
 
-    await generatePanel(true); // Generate the first panel
-    hideLoading(); // Hide loading after first panel is done
+    hideLoading();
 }
 
-async function generatePanel(isFirstPanel = false) {
-    showLoading(`Generating panel ${comicHistory.length + 1}...`);
-    nextPanelBtn.disabled = true; // Disable button while generating
+async function generatePanelForIndex(panelIndex) {
+    // Don't generate if we haven't reached this index yet
+    if (panelIndex > comicHistory.length) {
+        alert("Please generate panels in sequence!");
+        return;
+    }
+    
+    // If we're regenerating an existing panel
+    if (panelIndex < comicHistory.length) {
+        // Could add regeneration logic here later
+        alert("Panel already generated! Coming soon: ability to regenerate panels.");
+        return;
+    }
+
+    const panelElement = document.querySelector(`.panel[data-panel-index="${panelIndex}"]`);
+    if (!panelElement || !panelElement.classList.contains('empty')) {
+        return; // Panel doesn't exist or is already generated
+    }
+
+    showLoading(`Generating panel ${panelIndex + 1}...`);
 
     try {
         const selectedChars = characters.filter(c => selectedCharacterIds.includes(c.id));
         
         // If not the first panel, add a user message to continue
-        if (!isFirstPanel) {
+        if (comicHistory.length > 0) {
             storyConversationHistory.push({ role: "user", content: "Generate the next panel." });
         }
 
-        // Ensure history doesn't get too long (optional, adjust limit as needed)
+        // Ensure history doesn't get too long
         if (storyConversationHistory.length > 10) {
-            storyConversationHistory = [storyConversationHistory[0], ...storyConversationHistory.slice(-9)]; // Keep system prompt + last 9 messages
+            storyConversationHistory = [storyConversationHistory[0], ...storyConversationHistory.slice(-9)];
         }
 
-        // 1. Get panel text and image details from LLM
+        // Get panel text and image details from LLM
         let panelContentCompletion = await websim.chat.completions.create({
             messages: storyConversationHistory,
             json: true,
@@ -190,73 +212,60 @@ async function generatePanel(isFirstPanel = false) {
         // Add LLM response to history
         storyConversationHistory.push({ role: "assistant", content: panelContentCompletion.content });
 
-        // 2. Construct image generation prompt
-        // Prioritize characters involved in this specific panel if possible, otherwise use all selected.
-        // For simplicity, we use all selected characters' details here.
-        // A more advanced approach would involve the LLM identifying characters in the panel_text.
+        // Construct image generation prompt
         const characterInfoForImage = selectedChars.map(c => `${c.name} (${c.visual_details})`).join(', ');
         const imageGenPrompt = `Comic book panel style. Scene: ${panelContent.image_prompt_details}. Featuring: ${characterInfoForImage}. Style: vibrant, dynamic comic art.`;
 
-        // Use a seed combination - maybe story seed + panel number? Or just a character seed if one is central?
-        // Using the first selected character's seed for some consistency. Could be improved.
+        // Use a seed for consistency
         const panelSeed = selectedChars.length > 0 ? selectedChars[0].seed + comicHistory.length : Math.floor(Math.random() * 100000);
 
-        // 3. Generate Panel Image
+        // Generate Panel Image
         const imageResult = await websim.imageGen({
             prompt: imageGenPrompt,
-            seed: panelSeed, // Use a consistent-ish seed
-             aspect_ratio: "16:9" // Or "4:3" for a more square panel
+            seed: panelSeed,
+            aspect_ratio: "16:9"
         });
         const panelImageUrl = imageResult.url;
 
-        // 4. Store panel history
+        // Store panel history
         comicHistory.push({
             panel_text: panelContent.panel_text,
             image_prompt_details: panelContent.image_prompt_details,
             imageUrl: panelImageUrl
         });
 
-        // 5. Create and display the panel element
-        createPanelElement(panelImageUrl, panelContent.panel_text);
-
-        // 6. Show and enable the "Next Panel" button
-        nextPanelBtn.style.display = 'block';
-        nextPanelBtn.disabled = false;
+        // Update the empty panel with content
+        updatePanelWithContent(panelElement, panelImageUrl, panelContent.panel_text);
 
     } catch (error) {
         console.error("Error generating panel:", error);
-        alert(`Failed to generate panel ${comicHistory.length + 1}. ${error.message || error}`);
-        // Still enable button so user can retry if it was a temporary issue
-        nextPanelBtn.disabled = false;
-        if (comicHistory.length > 0) { // Only show button if at least one panel exists
-             nextPanelBtn.style.display = 'block';
-        }
+        alert(`Failed to generate panel ${panelIndex + 1}. ${error.message || error}`);
     } finally {
         hideLoading();
     }
 }
 
-function createPanelElement(imageUrl, text) {
-    const panelDiv = document.createElement('div');
-    panelDiv.classList.add('panel');
-
+function updatePanelWithContent(panelElement, imageUrl, text) {
+    // Remove empty class and click handler
+    panelElement.classList.remove('empty');
+    panelElement.innerHTML = '';
+    
+    // Create and add image
     const img = document.createElement('img');
     img.src = imageUrl;
     img.alt = `Comic panel ${comicHistory.length}`;
-
-    const textDiv = document.createElement('div');
-    textDiv.classList.add('panel-text');
-    textDiv.textContent = text; // Using textContent for safety
-
-    panelDiv.appendChild(img);
-    panelDiv.appendChild(textDiv);
-    comicPanelsDiv.appendChild(panelDiv);
-
-    // Scroll to the new panel
-    panelDiv.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    panelElement.appendChild(img);
+    
+    // Create speech bubble
+    const speechBubble = document.createElement('div');
+    speechBubble.classList.add('speech-bubble');
+    speechBubble.textContent = text;
+    panelElement.appendChild(speechBubble);
+    
+    // Scroll to the panel
+    panelElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // Initial setup
-displayCharacters(); // Display any initially defined characters (none in this case)
-updateCharacterSelection(); // Setup character selection area
-
+displayCharacters();
+updateCharacterSelection();

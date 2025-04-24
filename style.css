@@ -118,67 +118,111 @@ button:disabled {
     cursor: pointer;
 }
 
-
 .comic-book {
     border: 5px solid #333; /* Thicker border */
 }
 
-#comic-panels {
+.comic-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsive grid */
+    grid-template-columns: repeat(2, 1fr); /* 2 columns */
     gap: 15px;
     margin-bottom: 20px;
-    min-height: 100px; /* Ensure it has some height even when empty */
-    border-bottom: 2px dashed #ccc; /* Separator before next button */
-    padding-bottom: 15px;
 }
 
 .panel {
     border: 3px solid #666;
     background-color: #fff;
     padding: 10px;
+    position: relative;
+    min-height: 200px;
+    box-shadow: 3px 3px 5px rgba(0,0,0,0.1);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    align-items: center; /* Center content */
-    box-shadow: 3px 3px 5px rgba(0,0,0,0.1);
-    position: relative; /* For potential speech bubbles later */
-    overflow: hidden; /* Ensure content stays within border */
+    justify-content: center;
+    align-items: center;
 }
 
 .panel img {
     max-width: 100%;
-    height: auto; /* Maintain aspect ratio */
+    height: auto;
     display: block;
-    margin-bottom: 10px; /* Space between image and text */
-    border: 1px solid #eee;
+    position: relative;
 }
 
-.panel .panel-text {
-    background-color: rgba(255, 255, 255, 0.8); /* Slightly transparent background */
-    padding: 8px;
-    border-radius: 5px;
-    font-size: 0.9em;
-    text-align: center;
-    width: 100%; /* Take full width of panel */
-    box-sizing: border-box; /* Include padding in width */
+.panel.empty {
+    background-color: #f9f9f9;
+    border: 3px dashed #999;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.3s ease;
 }
 
-#next-panel-btn {
-    display: block; /* Ensure it takes its own line */
-    margin: 10px auto 0; /* Center the button */
+.panel.empty:hover {
+    background-color: #f0f0f0;
+}
+
+.panel.empty::after {
+    content: "Click to generate";
+    color: #999;
+    font-size: 1.2em;
+}
+
+.speech-bubble {
+    position: absolute;
+    background: white;
+    border-radius: 15px;
+    border: 2px solid black;
+    padding: 10px 15px;
+    max-width: 80%;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    z-index: 2; /* Ensure it's above the image */
+}
+
+.speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 10px solid white;
+    z-index: 1;
+}
+
+.speech-bubble::before {
+    content: '';
+    position: absolute;
+    bottom: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 12px solid black;
+    z-index: 0;
 }
 
 #loading-indicator {
-    position: fixed; /* Stay in place */
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+    background-color: rgba(0, 0, 0, 0.5);
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000; /* Appear on top */
+    z-index: 1000;
     flex-direction: column;
     color: white;
 }
@@ -197,4 +241,3 @@ button:disabled {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
-
